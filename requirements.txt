@@ -1,0 +1,23 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# New Relic Incident Log Snapshot Utility — Python Dependencies
+# ─────────────────────────────────────────────────────────────────────────────
+# Install with: pip install -r requirements.txt
+#
+# Version notes: pinned to releases with pre-built wheels for Python 3.11–3.13
+# (avoids Rust/maturin compilation required by older pydantic-core builds)
+
+# ─── Core Web Framework ──────────────────────────────────────────────────────
+fastapi==0.115.12           # Modern async Python web framework (py3.13 wheels available)
+uvicorn[standard]==0.34.3   # ASGI server with WebSocket support
+pydantic==2.11.4            # Data validation and serialization (v2, py3.13 wheels)
+pydantic-settings==2.9.1    # Settings management with .env support
+
+# ─── HTTP Client ─────────────────────────────────────────────────────────────
+requests==2.32.3            # HTTP library for New Relic API calls
+
+# ─── Environment Variable Loading ────────────────────────────────────────────
+python-dotenv==1.0.1        # Load .env files into os.environ
+
+# ─── Testing ─────────────────────────────────────────────────────────────────
+pytest==8.3.5               # Test framework
+httpx==0.28.1               # Required by FastAPI TestClient

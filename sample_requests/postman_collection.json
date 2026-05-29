@@ -1,0 +1,203 @@
+{
+  "info": {
+    "name": "New Relic Snapshot Utility",
+    "description": "Complete Postman collection for the New Relic Incident Log Snapshot Utility API.\n\nImport this file into Postman: File → Import → select this file.\n\nBase URL: http://localhost:8000 (change if deployed elsewhere)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000",
+      "type": "string",
+      "description": "Base URL of the running API server"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /health — Service Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            },
+            "description": "Returns the current operational status of the service.\nExpect: HTTP 200 with {status: 'UP'}"
+          },
+          "response": [
+            {
+              "name": "Healthy Response",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"status\": \"UP\",\n  \"service\": \"New Relic Incident Log Snapshot Utility\",\n  \"version\": \"1.0.0\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET / — Welcome",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": ["{{baseUrl}}"],
+              "path": [""]
+            },
+            "description": "Root endpoint — returns welcome message and docs link."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Snapshot",
+      "item": [
+        {
+          "name": "POST /snapshot — With TraceId",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceName\": \"payment-service\",\n  \"startTime\": \"2026-05-19T10:00:00\",\n  \"endTime\": \"2026-05-19T10:10:00\",\n  \"traceId\": \"abc123xyz\"\n}",
+              "options": {
+                "raw": { "language": "json" }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/snapshot",
+              "host": ["{{baseUrl}}"],
+              "path": ["snapshot"]
+            },
+            "description": "Fetch logs for payment-service filtered by traceId.\nReturns structured snapshot with error/warning counts."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /snapshot — Without TraceId (All Logs)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceName\": \"order-processor\",\n  \"startTime\": \"2026-05-19T09:00:00\",\n  \"endTime\": \"2026-05-19T09:30:00\"\n}",
+              "options": {
+                "raw": { "language": "json" }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/snapshot",
+              "host": ["{{baseUrl}}"],
+              "path": ["snapshot"]
+            },
+            "description": "Fetch all logs for order-processor in the 30 minute window.\ntraceId is omitted — returns all logs."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Validation Tests (Expected Errors)",
+      "item": [
+        {
+          "name": "POST /snapshot — INVALID: endTime before startTime (→ 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceName\": \"payment-service\",\n  \"startTime\": \"2026-05-19T10:10:00\",\n  \"endTime\": \"2026-05-19T10:00:00\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/snapshot",
+              "host": ["{{baseUrl}}"],
+              "path": ["snapshot"]
+            },
+            "description": "endTime is before startTime — expect HTTP 400 ValidationException"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /snapshot — INVALID: Missing serviceName (→ 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startTime\": \"2026-05-19T10:00:00\",\n  \"endTime\": \"2026-05-19T10:10:00\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/snapshot",
+              "host": ["{{baseUrl}}"],
+              "path": ["snapshot"]
+            },
+            "description": "Required field serviceName is missing — expect HTTP 422 from Pydantic"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /snapshot — INVALID: Bad traceId format (→ 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceName\": \"payment-service\",\n  \"startTime\": \"2026-05-19T10:00:00\",\n  \"endTime\": \"2026-05-19T10:10:00\",\n  \"traceId\": \"invalid trace id with spaces!@#\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/snapshot",
+              "host": ["{{baseUrl}}"],
+              "path": ["snapshot"]
+            },
+            "description": "traceId contains spaces and special chars — expect HTTP 400 ValidationException"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /snapshot — INVALID: Bad datetime format (→ 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceName\": \"payment-service\",\n  \"startTime\": \"not-a-real-date\",\n  \"endTime\": \"2026-05-19T10:10:00\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/snapshot",
+              "host": ["{{baseUrl}}"],
+              "path": ["snapshot"]
+            },
+            "description": "startTime is not a valid datetime — expect HTTP 422 from Pydantic"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+# POST /snapshot — with traceId
+POST http://localhost:8000/snapshot
+Content-Type: application/json
+
+{
+  "serviceName": "payment-service",
+  "startTime": "2026-05-19T10:00:00",
+  "endTime": "2026-05-19T10:10:00",
+  "traceId": "abc123xyz"
+}
+
+###
+
+# POST /snapshot — without traceId (all logs in window)
+POST http://localhost:8000/snapshot
+Content-Type: application/json
+
+{
+  "serviceName": "order-processor",
+  "startTime": "2026-05-19T09:00:00",
+  "endTime": "2026-05-19T09:30:00"
+}
+
+###
+
+# GET /health — health check
+GET http://localhost:8000/health
+
+###
+
+# POST /snapshot — invalid: endTime before startTime (expect 400)
+POST http://localhost:8000/snapshot
+Content-Type: application/json
+
+{
+  "serviceName": "payment-service",
+  "startTime": "2026-05-19T10:10:00",
+  "endTime": "2026-05-19T10:00:00"
+}
+
+###
+
+# POST /snapshot — invalid: missing serviceName (expect 422)
+POST http://localhost:8000/snapshot
+Content-Type: application/json
+
+{
+  "startTime": "2026-05-19T10:00:00",
+  "endTime": "2026-05-19T10:10:00"
+}

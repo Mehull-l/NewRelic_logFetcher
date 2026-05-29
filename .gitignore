@@ -1,0 +1,60 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# New Relic Incident Log Snapshot Utility — .gitignore
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ─── Environment & Secrets ───────────────────────────────────────────────────
+.env                        # ← CRITICAL: Never commit API keys!
+.env.local
+.env.production
+*.pem
+*.key
+
+# ─── Python ──────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+*.spec
+MANIFEST
+
+# ─── Virtual Environments ────────────────────────────────────────────────────
+venv/
+env/
+.venv/
+.ENV/
+.virtualenv/
+ENV/
+
+# ─── Pytest & Coverage ───────────────────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+*.cover
+.hypothesis/
+
+# ─── Logs ────────────────────────────────────────────────────────────────────
+logs/*.log
+logs/*.log.*
+
+# ─── IDEs & Editors ──────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ─── Docker ──────────────────────────────────────────────────────────────────
+.docker/
+
+# ─── Type Checkers ───────────────────────────────────────────────────────────
+.mypy_cache/
+.pytype/
+.pyre/
