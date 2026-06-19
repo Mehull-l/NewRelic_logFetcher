@@ -80,7 +80,7 @@ def fetch_logs(
         }}
         """
     }
-    print(nrql_query)
+   
     response = requests.post(
         url,
         headers=headers,
